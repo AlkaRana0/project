@@ -1,0 +1,110 @@
+import csv
+import os
+
+FILE_NAME = "results.csv"
+
+# Create file if not exists
+if not os.path.exists(FILE_NAME):
+    with open(FILE_NAME, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Roll No", "Name", "Class", "Marks1", "Marks2", "Marks3", "Total", "Percentage", "Grade"])
+
+def calculate_grade(percentage):
+    if percentage >= 90:
+        return "A+"
+    elif percentage >= 75:
+        return "A"
+    elif percentage >= 60:
+        return "B"
+    elif percentage >= 45:
+        return "C"
+    else:
+        return "Fail"
+
+def add_result():
+    roll = input("Enter Roll No: ")
+    name = input("Enter Name: ")
+    clas = input("Enter Class: ")
+
+    m1 = int(input("Enter Marks 1: "))
+    m2 = int(input("Enter Marks 2: "))
+    m3 = int(input("Enter Marks 3: "))
+
+    total = m1 + m2 + m3
+    percentage = round((total / 300) * 100, 2)
+    grade = calculate_grade(percentage)
+
+    with open(FILE_NAME, "a", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow([roll, name, clas, m1, m2, m3, total, percentage, grade])
+
+    print("Result Added Successfully!\n")
+
+def show_all_results():
+    with open(FILE_NAME, "r") as file:
+        reader = csv.reader(file)
+        for row in reader:
+            print(row)
+    print()
+
+def search_result():
+    roll = input("Enter Roll No to search: ")
+
+    with open(FILE_NAME, "r") as file:
+        reader = csv.reader(file)
+        found = False
+        for row in reader:
+            if row[0] == roll:
+                print("Result Found:", row)
+                found = True
+                break
+        
+        if not found:
+            print("Result not found!\n")
+
+def delete_result():
+    roll = input("Enter Roll No to delete: ")
+
+    rows = []
+    found = False
+
+    with open(FILE_NAME, "r") as file:
+        reader = csv.reader(file)
+        for row in reader:
+            if row[0] != roll:
+                rows.append(row)
+            else:
+                found = True
+
+    with open(FILE_NAME, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerows(rows)
+
+    if found:
+        print("Result Deleted Successfully!\n")
+    else:
+        print("Result Not Found!\n")
+
+while True:
+    print("===== Student Result Management System =====")
+    print("1. Add Student Result")
+    print("2. Show All Results")
+    print("3. Search Result")
+    print("4. Delete Result")
+    print("5. Exit")
+
+    choice = input("Enter choice: ")
+
+    if choice == "1":
+        add_result()
+    elif choice == "2":
+        show_all_results()
+    elif choice == "3":
+        search_result()
+    elif choice == "4":
+        delete_result()
+    elif choice == "5":
+        print("Exiting...")
+        break
+    else:
+        print("Invalid choice. Try again!\n")
